@@ -1,0 +1,688 @@
+[
+  {
+    "id": 1,
+    "division": "IT & Digital Education",
+    "branch": "ICT",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 2,
+    "division": "IT & Digital Education",
+    "branch": "Information Systems Development & Data Management",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 3,
+    "division": "IT & Digital Education",
+    "branch": "Distance Learning Promotion",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 4,
+    "division": "IT & Digital Education",
+    "branch": "Distance Learning Promotion",
+    "subUnit": "Nanasa Unit",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 5,
+    "division": "IT & Digital Education",
+    "branch": "Digital Education Infrastructure Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 6,
+    "division": "Education Reforms",
+    "branch": "Education Administration Reforms",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 7,
+    "division": "Education Reforms",
+    "branch": "Education Curriculum Reforms",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 8,
+    "division": "Education Reforms",
+    "branch": "Planning & Capacity Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 9,
+    "division": "Co-curricular & Primary Education Development",
+    "branch": "Primary Education",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 10,
+    "division": "Co-curricular & Primary Education Development",
+    "branch": "Health & Nutrition",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 11,
+    "division": "Co-curricular & Primary Education Development",
+    "branch": "Sports & Physical Education",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 12,
+    "division": "Co-curricular & Primary Education Development",
+    "branch": "Co-curricular, Career Guidance & Counseling",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 13,
+    "division": "Policy Planning & Performance Review",
+    "branch": "Policy Planning",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 14,
+    "division": "Policy Planning & Performance Review",
+    "branch": "Monitoring & Performance Review",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 15,
+    "division": "Policy Planning & Performance Review",
+    "branch": "Education for All",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 16,
+    "division": "Policy Planning & Performance Review",
+    "branch": "Research & Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 17,
+    "division": "Policy Planning & Performance Review",
+    "branch": "Human Resources Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 18,
+    "division": "Policy Planning & Performance Review",
+    "branch": "Foreign Agencies & External Affairs",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 19,
+    "division": "Policy Planning & Performance Review",
+    "branch": "Statistics Unit",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 20,
+    "division": "Policy Planning & Performance Review",
+    "branch": "SESIP",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 21,
+    "division": "Education Quality Development",
+    "branch": "Education Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 22,
+    "division": "Education Quality Development",
+    "branch": "National Languages & Humanities Education",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 23,
+    "division": "Education Quality Development",
+    "branch": "Science",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 24,
+    "division": "Education Quality Development",
+    "branch": "Mathematics",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 25,
+    "division": "Education Quality Development",
+    "branch": "English & Foreign Languages",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 26,
+    "division": "Education Quality Development",
+    "branch": "Commerce & Business Studies",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 27,
+    "division": "Education Quality Development",
+    "branch": "Aesthetics Education",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 28,
+    "division": "Education Quality Development",
+    "branch": "Religious & Value Education",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 29,
+    "division": "Education Quality Development",
+    "branch": "Bilingual Education",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 30,
+    "division": "Education Quality Development",
+    "branch": "Management & Quality Assurance",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 31,
+    "division": "Education Quality Development",
+    "branch": "Agriculture & Environmental Studies",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 32,
+    "division": "Education Quality Development",
+    "branch": "Technology Education",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 33,
+    "division": "School Affairs",
+    "branch": "School Activities",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 34,
+    "division": "School Affairs",
+    "branch": "National Schools",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 35,
+    "division": "School Affairs",
+    "branch": "School Library Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 36,
+    "division": "School Affairs",
+    "branch": "Non-Formal & Special Education",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 37,
+    "division": "School Affairs",
+    "branch": "Non-Formal & Special Education",
+    "subUnit": "Shishyoda NIS & IE",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 38,
+    "division": "School Affairs",
+    "branch": "Muslim Schools Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 39,
+    "division": "School Affairs",
+    "branch": "Tamil Schools Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 40,
+    "division": "School Affairs",
+    "branch": "Tamil Schools Development",
+    "subUnit": "Peace Education & Reconciliation Unit",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 41,
+    "division": "School Affairs",
+    "branch": "Plantation Schools Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 42,
+    "division": "School Affairs",
+    "branch": "Private Schools",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 43,
+    "division": "School Affairs",
+    "branch": "Secondary Education Publication Advisory Board",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 44,
+    "division": "Teacher Establishment",
+    "branch": "Teacher Establishment",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 45,
+    "division": "Teacher Establishment",
+    "branch": "Teacher Establishment",
+    "subUnit": "Teacher Establishment (Sub-Unit)",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 46,
+    "division": "Teacher Establishment",
+    "branch": "Teacher Establishment",
+    "subUnit": "In-Service Advisor",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 47,
+    "division": "Teacher Establishment",
+    "branch": "Teacher Transfer",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 48,
+    "division": "Education Service Establishment",
+    "branch": "Education Service Establishment",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 49,
+    "division": "Education Service Establishment",
+    "branch": "Principal",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 50,
+    "division": "Education Service Establishment",
+    "branch": "Teacher's Educator",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 51,
+    "division": "Administration",
+    "branch": "Parliamentary Affairs & Transport",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 52,
+    "division": "Administration",
+    "branch": "Parliamentary Affairs & Transport",
+    "subUnit": "Parliamentary Affairs",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 53,
+    "division": "Administration",
+    "branch": "Parliamentary Affairs & Transport",
+    "subUnit": "Transport",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 54,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 55,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "General Administration",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 56,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "National Operation Room",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 57,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Legal Unit",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 58,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Library",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 59,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Media Unit",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 60,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Building Management",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 61,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Riso Graph",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 62,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Audio Visual Unit",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 63,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Minister's Office",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 64,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Deputy Minister's Office",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 65,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Secretariat",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 66,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Central Archives",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 67,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Building Management (Admin)",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 68,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Leave",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 69,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Land",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 70,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "RTI",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 71,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Translation",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 72,
+    "division": "Administration",
+    "branch": "Administration & Land",
+    "subUnit": "Post",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 73,
+    "division": "Non-Academic & Combined Services",
+    "branch": "Combined Services",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 74,
+    "division": "Non-Academic & Combined Services",
+    "branch": "Non-Combined Services",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 75,
+    "division": "Procurement",
+    "branch": "Procurement (SAS)",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 76,
+    "division": "Procurement",
+    "branch": "School Supplies",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 77,
+    "division": "Procurement",
+    "branch": "Procurement (CA)",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 78,
+    "division": "Engineering",
+    "branch": "Engineering",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 79,
+    "division": "Engineering",
+    "branch": "Construction, Supplies & Infrastructure Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 80,
+    "division": "Disciplinary & Investigation",
+    "branch": "Discipline & Investigation",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 81,
+    "division": "Disciplinary & Investigation",
+    "branch": "Discipline & Investigation",
+    "subUnit": "Discipline",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 82,
+    "division": "Disciplinary & Investigation",
+    "branch": "Discipline & Investigation",
+    "subUnit": "Investigation",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 83,
+    "division": "Piriven Administration",
+    "branch": "Piriven Administration",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 84,
+    "division": "Piriven Development",
+    "branch": "Piriven Development",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 85,
+    "division": "Piriven Development",
+    "branch": "Piriven Education",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 86,
+    "division": "General Planning",
+    "branch": "Planning",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 87,
+    "division": "Finance 1",
+    "branch": "Finance",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 88,
+    "division": "Finance 1",
+    "branch": "Finance",
+    "subUnit": "Miscellaneous Accounts",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 89,
+    "division": "Finance 1",
+    "branch": "Finance",
+    "subUnit": "Finance Accounts",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 90,
+    "division": "Finance 1",
+    "branch": "Finance",
+    "subUnit": "Payments",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 91,
+    "division": "Finance 1",
+    "branch": "Piriven Finance",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 92,
+    "division": "Finance 2",
+    "branch": "Assets Management & National School Financial Monitoring",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 93,
+    "division": "Finance 2",
+    "branch": "Assets Management & National School Financial Monitoring",
+    "subUnit": "Assets Management & Board of Survey",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 94,
+    "division": "Finance 2",
+    "branch": "Assets Management & National School Financial Monitoring",
+    "subUnit": "Pension",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 95,
+    "division": "Finance 2",
+    "branch": "Assets Management & National School Financial Monitoring",
+    "subUnit": "Supplies",
+    "level": "Sub-Unit"
+  },
+  {
+    "id": 96,
+    "division": "Teacher Education",
+    "branch": "NCOE",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 97,
+    "division": "Teacher Education",
+    "branch": "Teacher Education Administration",
+    "subUnit": null,
+    "level": "Branch"
+  },
+  {
+    "id": 98,
+    "division": "Internal Audit",
+    "branch": "(Standalone Division)",
+    "subUnit": null,
+    "level": "Division"
+  }
+]

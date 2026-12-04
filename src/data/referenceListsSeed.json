@@ -1,0 +1,34 @@
+{
+  "designations": [
+    "Additional Secretary",
+    "Director of Education",
+    "Deputy Director of Education",
+    "Assistant Director of Education",
+    "Additional Secretary",
+    "SAS",
+    "AS",
+    "Director General Planning",
+    "Director Planning",
+    "Deputy Director Planing",
+    "Assistant Director Planning",
+    "CFO",
+    "CA",
+    "Accountant"
+  ],
+  "grades": [
+    "SLEAS Special Grade",
+    "SLEAS Class I",
+    "SLEAS Class II",
+    "SLEAS Class III",
+    "SLAS Special Grade",
+    "SLAS Class I",
+    "SLAS Class II/ III",
+    "SLPlS Special Grade",
+    "SLPlS Class I",
+    "SLPlS Class II",
+    "SLPlS Class III",
+    "SLAcS Special Grade",
+    "SLAcS Class I",
+    "SLAcS Class II/III"
+  ]
+}

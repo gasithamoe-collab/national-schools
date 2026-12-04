@@ -1,0 +1,41 @@
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+/* Leaflet map container defaults */
+.leaflet-container {
+  font-family: inherit;
+  background-color: #e0f2fe;
+}
+.nsslp-region-label {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 10px;
+  font-weight: 700;
+  color: #0f3d73;
+  text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff;
+  pointer-events: none;
+}
+
+/* FullCalendar clean theme overrides */
+.fc .fc-button-primary {
+  background-color: #0f3d73;
+  border-color: #0f3d73;
+}
+.fc .fc-button-primary:hover {
+  background-color: #1e5fa8;
+  border-color: #1e5fa8;
+}
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  background-color: #2e8b57;
+  border-color: #2e8b57;
+}
