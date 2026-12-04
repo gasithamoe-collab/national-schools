@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Bridge of Trust (NSSLP) — National Schools Supervision Planning System
 
 Supervision planning, deterministic scheduling, execution tracking, and monitoring system for the **National Schools Branch (NSB)**, Ministry of Education, Sri Lanka (**396 National Schools** across **9 Provinces** and **25 Districts**).
@@ -32,3 +33,7 @@ npm run dev
 - Supabase free-tier projects pause after ~7 days of inactivity; use a lightweight scheduled ping or `refresh-status-cache` cron.
 - `send-notifications` enforces a 200ms per-recipient delay and batch limit (1–200) to stay within free-tier email quotas.
 - Real personnel data must **never** be committed to git; load it via the validated Excel/CSV importer on live deployment.
+=======
+# School-Supervision-Planning-
+Bridge of Trust (NSSLP) is a full-stack, security-hardened decision-support web application built for the National Schools Branch (NSB), Ministry of Education, Sri Lanka, to plan, optimize, route, schedule, and monitor annual and term supervision programmes across 396 National Schools spanning 9 Provinces and 25 Districts.
+>>>>>>> db3dcce29229a349a13f9baa4c92d739a14d6098
