@@ -86,6 +86,16 @@ interface AppContextValue {
     tier: ExtendedTier;
     overrideNote: string;
   }) => void;
+  scheduleManualRouteSupervisions: (
+    items: Array<{
+      schoolId: string;
+      plannedDate: string;
+      officials: SupervisionOfficial[];
+      tier: ExtendedTier;
+      roadKm: number;
+      note: string;
+    }>,
+  ) => void;
   publishActivePlan: () => void;
   unpublishActivePlan: () => void;
   sendNotificationsBatch: (employeeIds: string[], explicitAdminConfirmed: boolean) => void;
@@ -453,6 +463,87 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [appendAudit],
   );
 
+  const scheduleManualRouteSupervisions = useCallback(
+    (
+      items: Array<{
+        schoolId: string;
+        plannedDate: string;
+        officials: SupervisionOfficial[];
+        tier: ExtendedTier;
+        roadKm: number;
+        note: string;
+      }>,
+    ) => {
+      if (items.length === 0) return;
+      const itemMap = new Map(items.map((it) => [it.schoolId, it]));
+      const createdOrUpdatedIds: Array<{ schoolId: string; supId: string; officials: SupervisionOfficial[] }> = [];
+
+      setSupervisions((prev) => {
+        const next = prev.map((s) => {
+          const match = itemMap.get(s.schoolId);
+          if (!match) return s;
+          itemMap.delete(s.schoolId);
+          createdOrUpdatedIds.push({ schoolId: s.schoolId, supId: s.id, officials: match.officials });
+          return {
+            ...s,
+            plannedDate: match.plannedDate,
+            endDate: match.plannedDate,
+            officials: match.officials,
+            tier: match.tier,
+            estimatedTravelKm: match.roadKm,
+            overrideNote: match.note || 'Manual GIS route planning assignment',
+            reasonText: `Manual route assignment (${match.tier}, ${match.roadKm} km road)`,
+            locked: true,
+          };
+        });
+        const nowTs = Date.now();
+        let idx = 0;
+        for (const match of itemMap.values()) {
+          const newId = `sup-manual-${nowTs}-${idx++}`;
+          createdOrUpdatedIds.push({ schoolId: match.schoolId, supId: newId, officials: match.officials });
+          next.push({
+            id: newId,
+            planId: activePlan.id,
+            schoolId: match.schoolId,
+            plannedDate: match.plannedDate,
+            endDate: match.plannedDate,
+            status: activePlan.status === 'published' ? 'published' : 'draft',
+            outcome: 'planned',
+            tier: match.tier,
+            reasonText: `Manual route assignment (${match.tier}, ${match.roadKm} km road)`,
+            overrideNote: match.note || 'Manual GIS route planning assignment',
+            locked: true,
+            officials: match.officials,
+            estimatedTravelKm: match.roadKm,
+            objectiveScore: 100,
+          });
+        }
+        return next;
+      });
+
+      setParticipation((prev) => {
+        const updatedSupIds = new Set(createdOrUpdatedIds.map((c) => c.supId));
+        const filtered = prev.filter((p) => !updatedSupIds.has(p.supervisionId));
+        const additions: ParticipationRecord[] = createdOrUpdatedIds.flatMap((c) =>
+          c.officials.map((o) => ({
+            id: `part-${c.supId}-${o.employeeId}`,
+            supervisionId: c.supId,
+            employeeId: o.employeeId,
+            role: o.role,
+            status: 'invited' as ParticipationStatus,
+          })),
+        );
+        return [...filtered, ...additions];
+      });
+
+      appendAudit('MANUAL_ROUTE_PLAN', 'supervisions', activePlan.id, null, {
+        stopCount: items.length,
+        schoolIds: items.map((i) => i.schoolId),
+      });
+    },
+    [activePlan.id, activePlan.status, appendAudit],
+  );
+
   const publishActivePlan = useCallback(() => {
     const now = new Date().toISOString();
     setPlans((prev) =>
@@ -711,6 +802,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleLockSupervision,
         moveSupervisionDate,
         overrideSupervision,
+        scheduleManualRouteSupervisions,
         publishActivePlan,
         unpublishActivePlan,
         sendNotificationsBatch,

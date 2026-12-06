@@ -1,13 +1,30 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
-import { Layers, Maximize2, Navigation, Plus, Route, Trash2 } from 'lucide-react';
+import {
+  CircleDot,
+  Layers,
+  Maximize2,
+  Navigation,
+  Plus,
+  Route,
+  Ruler,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
 import {
   computeRegionStats,
+  DEFAULT_DISTANCE_RINGS_KM,
   DISTRICT_GEOJSON,
   escapeMapHtml,
+  MAIN_ROADS_GEOJSON,
+  measureDistanceChain,
+  MOE_HEADQUARTERS,
   PROVINCE_GEOJSON,
   SRI_LANKA_BOUNDS,
+  summarizeDistanceRings,
+  type DistanceWaypoint,
   type DistrictFeatureProps,
+  type MainRoadFeatureProps,
   type PlannedRoute,
   type ProvinceFeatureProps,
 } from '../services/mapService';
@@ -15,6 +32,7 @@ import type { School, SchoolStatusSummary, Supervision, TrafficLight } from '../
 import { TrafficBadge } from './TrafficBadge';
 
 export type DistrictShadingMode = 'outline' | 'red_heat' | 'coverage';
+export type RoadLevelFilter = 'all' | 'primary_up' | 'trunk_up';
 
 interface SriLankaMapProps {
   schools: School[];
@@ -24,6 +42,7 @@ interface SriLankaMapProps {
   selectedStopIds?: Set<string>;
   focusedProvinceId?: string;
   focusedDistrictId?: string;
+  pickOnMapMode?: boolean;
   onSelectSchool?: (school: School) => void;
   onToggleRouteStop?: (school: School) => void;
   onSelectRegion?: (region: { provinceId?: string; districtId?: string }) => void;
@@ -73,6 +92,7 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
   selectedStopIds,
   focusedProvinceId,
   focusedDistrictId,
+  pickOnMapMode = false,
   onSelectSchool,
   onToggleRouteStop,
   onSelectRegion,
@@ -85,6 +105,9 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
   const osmLayerRef = useRef<L.TileLayer | null>(null);
   const provinceLayerRef = useRef<L.LayerGroup | null>(null);
   const districtLayerRef = useRef<L.LayerGroup | null>(null);
+  const roadsLayerRef = useRef<L.LayerGroup | null>(null);
+  const distanceRingsLayerRef = useRef<L.LayerGroup | null>(null);
+  const measureLayerRef = useRef<L.LayerGroup | null>(null);
   const schoolsLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
 
@@ -92,6 +115,13 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
   const [baseMap, setBaseMap] = useState<'offline_vector' | 'osm'>('offline_vector');
   const [showProvinces, setShowProvinces] = useState(true);
   const [showDistricts, setShowDistricts] = useState(true);
+  const [showMainRoads, setShowMainRoads] = useState(true);
+  const [roadLevelFilter, setRoadLevelFilter] = useState<RoadLevelFilter>('all');
+  const [showDistanceRings, setShowDistanceRings] = useState(false);
+  const [showRouteDistances, setShowRouteDistances] = useState(true);
+  const [measureMode, setMeasureMode] = useState(false);
+  const [measureWaypoints, setMeasureWaypoints] = useState<DistanceWaypoint[]>([]);
+  const [customAnchor, setCustomAnchor] = useState<DistanceWaypoint | null>(null);
   const [showLabels, setShowLabels] = useState(false);
   const [showSchools, setShowSchools] = useState(true);
   const [showRoute, setShowRoute] = useState(true);
@@ -126,6 +156,41 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
   onSelectSchoolRef.current = onSelectSchool;
   const onSelectRegionRef = useRef(onSelectRegion);
   onSelectRegionRef.current = onSelectRegion;
+  const onToggleRouteStopRef = useRef(onToggleRouteStop);
+  onToggleRouteStopRef.current = onToggleRouteStop;
+  const pickOnMapRef = useRef(pickOnMapMode);
+  pickOnMapRef.current = pickOnMapMode;
+  const measureModeRef = useRef(measureMode);
+  measureModeRef.current = measureMode;
+
+  const activeDistanceAnchor = useMemo<DistanceWaypoint>(() => {
+    if (customAnchor) return customAnchor;
+    if (plannedRoute?.origin) {
+      return {
+        lat: plannedRoute.origin.lat,
+        lng: plannedRoute.origin.lng,
+        label: plannedRoute.origin.label,
+      };
+    }
+    return {
+      lat: MOE_HEADQUARTERS.lat,
+      lng: MOE_HEADQUARTERS.lng,
+      label: MOE_HEADQUARTERS.label,
+    };
+  }, [customAnchor, plannedRoute]);
+
+  const distanceRingSummary = useMemo(() => {
+    if (!showDistanceRings) return [];
+    return summarizeDistanceRings({
+      anchorLat: activeDistanceAnchor.lat,
+      anchorLng: activeDistanceAnchor.lng,
+      schools: visibleSchools,
+      statusMap,
+      radiiKm: DEFAULT_DISTANCE_RINGS_KM,
+    });
+  }, [showDistanceRings, activeDistanceAnchor, visibleSchools, statusMap]);
+
+  const measureSummary = useMemo(() => measureDistanceChain(measureWaypoints), [measureWaypoints]);
 
   // Initialize Leaflet Map once
   useEffect(() => {
@@ -143,6 +208,10 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
     map.getPane('districtPane')!.style.zIndex = '410';
     map.createPane('provincePane');
     map.getPane('provincePane')!.style.zIndex = '420';
+    map.createPane('roadsPane');
+    map.getPane('roadsPane')!.style.zIndex = '430';
+    map.createPane('distancePane');
+    map.getPane('distancePane')!.style.zIndex = '435';
     map.createPane('routePane');
     map.getPane('routePane')!.style.zIndex = '440';
     map.createPane('schoolPane');
@@ -155,8 +224,20 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
 
     provinceLayerRef.current = L.layerGroup().addTo(map);
     districtLayerRef.current = L.layerGroup().addTo(map);
+    roadsLayerRef.current = L.layerGroup().addTo(map);
+    distanceRingsLayerRef.current = L.layerGroup().addTo(map);
     routeLayerRef.current = L.layerGroup().addTo(map);
+    measureLayerRef.current = L.layerGroup().addTo(map);
     schoolsLayerRef.current = L.layerGroup().addTo(map);
+
+    map.on('click', (e: L.LeafletMouseEvent) => {
+      if (!measureModeRef.current) return;
+      const { lat, lng } = e.latlng;
+      setMeasureWaypoints((prev) => [
+        ...prev,
+        { lat, lng, label: `Point ${prev.length + 1} (${lat.toFixed(3)}, ${lng.toFixed(3)})` },
+      ]);
+    });
 
     map.fitBounds(SRI_LANKA_BOUNDS, { padding: [14, 14] });
     mapRef.current = map;
@@ -247,6 +328,7 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
             layer.resetStyle(featureLayer as L.Path);
           },
           click: () => {
+            if (measureModeRef.current) return;
             if ('getBounds' in featureLayer) {
               map.fitBounds((featureLayer as L.Polygon).getBounds(), { padding: [24, 24] });
             }
@@ -311,6 +393,7 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
             { sticky: true },
           );
           featureLayer.on('click', () => {
+            if (measureModeRef.current) return;
             if ('getBounds' in featureLayer) {
               map.fitBounds((featureLayer as L.Polygon).getBounds(), { padding: [24, 24] });
             }
@@ -334,6 +417,143 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
 
     layer.addTo(group);
   }, [showProvinces, showDistricts, showLabels, baseMap, regionStats, focusedProvinceId]);
+
+  // Render Sri Lanka Multi-Level Roads Layer (Thick Blue Expressways + Hierarchical Black Roads)
+  useEffect(() => {
+    const group = roadsLayerRef.current;
+    if (!group) return;
+    group.clearLayers();
+    if (!showMainRoads) return;
+
+    const layer = L.geoJSON(MAIN_ROADS_GEOJSON, {
+      pane: 'roadsPane',
+      filter: (feature) => {
+        const kind = (feature?.properties as MainRoadFeatureProps | undefined)?.kind;
+        if (roadLevelFilter === 'trunk_up') return kind === 'expressway' || kind === 'trunk';
+        if (roadLevelFilter === 'primary_up') return kind !== 'secondary';
+        return true;
+      },
+      style: (feature) => {
+        const kind = (feature?.properties as MainRoadFeatureProps | undefined)?.kind;
+        if (kind === 'expressway') {
+          return { color: '#1d4ed8', weight: 4.5, opacity: 0.92 };
+        }
+        if (kind === 'trunk') {
+          return { color: '#09090b', weight: 2.8, opacity: 0.85 };
+        }
+        if (kind === 'primary') {
+          return { color: '#18181b', weight: 1.7, opacity: 0.72 };
+        }
+        return { color: '#27272a', weight: 1.0, opacity: 0.52 };
+      },
+      onEachFeature: (feature, featureLayer) => {
+        const props = feature.properties as MainRoadFeatureProps;
+        const typeLabel =
+          props.kind === 'expressway'
+            ? 'Expressway (Highway)'
+            : props.kind === 'trunk'
+              ? 'A-Grade Trunk Road'
+              : props.kind === 'primary'
+                ? 'Primary Regional Road'
+                : 'Secondary Road';
+        const roadTitle = [props.ref, props.name].filter(Boolean).join(' — ') || 'Road Segment';
+        featureLayer.bindTooltip(
+          `<div style="font-size:11px"><strong>${escapeMapHtml(typeLabel)}</strong><br/>${escapeMapHtml(roadTitle)}</div>`,
+          { sticky: true },
+        );
+      },
+    });
+    layer.addTo(group);
+  }, [showMainRoads, roadLevelFilter]);
+
+  // Render Concentric Distance Rings Layer (25, 50, 100, 150 km)
+  useEffect(() => {
+    const group = distanceRingsLayerRef.current;
+    if (!group) return;
+    group.clearLayers();
+    if (!showDistanceRings) return;
+
+    for (const rKm of DEFAULT_DISTANCE_RINGS_KM) {
+      L.circle([activeDistanceAnchor.lat, activeDistanceAnchor.lng], {
+        pane: 'distancePane',
+        radius: rKm * 1000,
+        color: rKm === 150 ? '#dc2626' : '#0284c7',
+        weight: rKm === 150 ? 1.8 : 1.2,
+        dashArray: '5 5',
+        fillColor: '#38bdf8',
+        fillOpacity: 0.03,
+        interactive: false,
+      }).addTo(group);
+
+      // North-edge distance badge (1 deg lat ≈ 111.32 km)
+      const labelLat = activeDistanceAnchor.lat + rKm / 111.32;
+      L.marker([labelLat, activeDistanceAnchor.lng], {
+        pane: 'distancePane',
+        interactive: false,
+        icon: L.divIcon({
+          className: '',
+          iconSize: [52, 16],
+          iconAnchor: [26, 8],
+          html: `<div style="background:rgba(255,255,255,0.92);border:1px solid #0284c7;border-radius:4px;padding:0 4px;font-size:10px;font-weight:700;color:#0369a1;text-align:center;white-space:nowrap;">${rKm} km</div>`,
+        }),
+      }).addTo(group);
+    }
+
+    // Center anchor marker
+    L.circleMarker([activeDistanceAnchor.lat, activeDistanceAnchor.lng], {
+      pane: 'distancePane',
+      radius: 6,
+      color: '#0369a1',
+      fillColor: '#38bdf8',
+      fillOpacity: 0.9,
+      weight: 2,
+    })
+      .bindTooltip(`<strong>Distance Anchor:</strong> ${escapeMapHtml(activeDistanceAnchor.label)}`)
+      .addTo(group);
+  }, [showDistanceRings, activeDistanceAnchor]);
+
+  // Render Interactive Distance Measurement Chain Layer
+  useEffect(() => {
+    const group = measureLayerRef.current;
+    if (!group) return;
+    group.clearLayers();
+    if (measureSummary.waypoints.length === 0) return;
+
+    for (const leg of measureSummary.legs) {
+      L.polyline(leg.roadPolyline, {
+        pane: 'distancePane',
+        color: '#7c3aed',
+        weight: 3.2,
+        dashArray: '6 4',
+        opacity: 0.92,
+      }).addTo(group);
+
+      L.marker([leg.midLat, leg.midLng], {
+        pane: 'distancePane',
+        interactive: false,
+        icon: L.divIcon({
+          className: '',
+          iconSize: [120, 18],
+          iconAnchor: [60, 9],
+          html: `<div style="background:#f5f3ff;border:1px solid #7c3aed;border-radius:4px;padding:1px 4px;font-size:10px;font-weight:700;color:#5b21b6;text-align:center;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.15);">${leg.roadKm} km road</div>`,
+        }),
+      }).addTo(group);
+    }
+
+    measureSummary.waypoints.forEach((wp, idx) => {
+      L.marker([wp.lat, wp.lng], {
+        pane: 'distancePane',
+        icon: L.divIcon({
+          className: '',
+          iconSize: [20, 20],
+          iconAnchor: [10, 10],
+          html: `<div style="width:20px;height:20px;border-radius:9999px;background:#7c3aed;color:#fff;border:2px solid #fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.3);">${idx + 1}</div>`,
+        }),
+      })
+        .bindTooltip(`<strong>Measure #${idx + 1}:</strong> ${escapeMapHtml(wp.label)}`)
+        .addTo(group);
+    });
+  }, [measureSummary]);
 
   // Render 396 National Schools Traffic-Light Markers
   useEffect(() => {
@@ -369,8 +589,20 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
         `</div>`;
 
       marker.bindTooltip(tooltipHtml, { direction: 'top', offset: [0, -4] });
-      marker.on('click', () => {
+      marker.on('click', (e) => {
+        if (measureModeRef.current) {
+          L.DomEvent.stopPropagation(e);
+          setMeasureWaypoints((prev) => [
+            ...prev,
+            { lat: s.lat, lng: s.lng, label: `${s.name} (${s.districtName})` },
+          ]);
+          return;
+        }
         setInspectedSchool(s);
+        if (pickOnMapRef.current && onToggleRouteStopRef.current) {
+          L.DomEvent.stopPropagation(e);
+          onToggleRouteStopRef.current(s);
+        }
         onSelectSchoolRef.current?.(s);
       });
       marker.addTo(group);
@@ -386,24 +618,24 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
 
     if (!showRoute || !plannedRoute || plannedRoute.stops.length === 0) return;
 
-    // Main route polyline
+    // Main road-following route polyline
     if (plannedRoute.polyline.length >= 2) {
       L.polyline(plannedRoute.polyline, {
         pane: 'routePane',
         color: '#0f3d73',
-        weight: 3.5,
-        opacity: 0.85,
+        weight: 4,
+        opacity: 0.9,
       }).addTo(group);
     }
 
-    // Dashed return leg polyline
-    if (plannedRoute.roundTrip && plannedRoute.returnPolyline.length === 2) {
+    // Dashed return leg road polyline
+    if (plannedRoute.roundTrip && plannedRoute.returnPolyline.length >= 2) {
       L.polyline(plannedRoute.returnPolyline, {
         pane: 'routePane',
-        color: '#64748b',
-        weight: 2.5,
+        color: '#475569',
+        weight: 2.6,
         dashArray: '6 6',
-        opacity: 0.8,
+        opacity: 0.85,
       }).addTo(group);
     }
 
@@ -445,18 +677,37 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
       );
       stopMarker.on('click', () => {
         setInspectedSchool(stop.school);
+        if (pickOnMapRef.current && onToggleRouteStopRef.current) {
+          onToggleRouteStopRef.current(stop.school);
+        }
         onSelectSchoolRef.current?.(stop.school);
       });
       stopMarker.addTo(group);
+
+      // Midpoint distance calculation badge along the actual road polyline
+      if (showRouteDistances) {
+        L.marker([stop.legMidLat, stop.legMidLng], {
+          pane: 'distancePane',
+          interactive: false,
+          icon: L.divIcon({
+            className: '',
+            iconSize: [78, 16],
+            iconAnchor: [39, 8],
+            html: `<div style="background:rgba(15,61,115,0.92);color:#fff;border-radius:4px;padding:0 5px;font-size:9px;font-weight:700;text-align:center;white-space:nowrap;">${stop.legRoadKm} km</div>`,
+          }),
+        }).addTo(group);
+      }
     }
 
-    // Fit map bounds around the active route
-    const allPts: Array<[number, number]> = [
-      [plannedRoute.origin.lat, plannedRoute.origin.lng],
-      ...plannedRoute.stops.map((s): [number, number] => [s.school.lat, s.school.lng]),
-    ];
-    map.fitBounds(allPts, { padding: [36, 36], maxZoom: 12 });
-  }, [plannedRoute, showRoute]);
+    // Only fit route bounds automatically when NOT actively picking stops on map (keeps user zoom steady)
+    if (!pickOnMapRef.current) {
+      const allPts: Array<[number, number]> = [
+        [plannedRoute.origin.lat, plannedRoute.origin.lng],
+        ...plannedRoute.stops.map((s): [number, number] => [s.school.lat, s.school.lng]),
+      ];
+      map.fitBounds(allPts, { padding: [36, 36], maxZoom: 12 });
+    }
+  }, [plannedRoute, showRoute, showRouteDistances]);
 
   const handleResetView = () => {
     mapRef.current?.fitBounds(SRI_LANKA_BOUNDS, { padding: [14, 14] });
@@ -552,6 +803,30 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
           Districts (25)
         </label>
 
+        <div className="flex items-center gap-1.5">
+          <label className="flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={showMainRoads}
+              onChange={(e) => setShowMainRoads(e.target.checked)}
+              className="rounded border-slate-300 text-blue-700"
+            />
+            Roads
+          </label>
+          {showMainRoads && (
+            <select
+              value={roadLevelFilter}
+              onChange={(e) => setRoadLevelFilter(e.target.value as RoadLevelFilter)}
+              className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[11px]"
+              aria-label="Road Hierarchy Filter"
+            >
+              <option value="all">All Levels (E, A, Pri, Sec)</option>
+              <option value="primary_up">Highways + A + Primary</option>
+              <option value="trunk_up">Highways + A-Roads Only</option>
+            </select>
+          )}
+        </div>
+
         <label className="flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
           <input
             type="checkbox"
@@ -565,6 +840,29 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
         <label className="flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
           <input
             type="checkbox"
+            checked={showDistanceRings}
+            onChange={(e) => setShowDistanceRings(e.target.checked)}
+            className="rounded border-slate-300 text-sky-600"
+          />
+          Distance Rings (km)
+        </label>
+
+        <button
+          type="button"
+          onClick={() => setMeasureMode((v) => !v)}
+          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold transition ${
+            measureMode
+              ? 'border-violet-600 bg-violet-600 text-white shadow-sm'
+              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+          }`}
+          title="Click schools or map points to calculate multi-leg straight & road distances"
+        >
+          <Ruler className="h-3.5 w-3.5" /> {measureMode ? 'Measuring (Click Map)' : 'Measure Distance'}
+        </button>
+
+        <label className="flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+          <input
+            type="checkbox"
             checked={showLabels}
             onChange={(e) => setShowLabels(e.target.checked)}
             className="rounded border-slate-300 text-nsslp-navy"
@@ -573,15 +871,39 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
         </label>
 
         {plannedRoute && plannedRoute.stops.length > 0 && (
-          <label className="flex cursor-pointer items-center gap-1.5 font-medium text-nsslp-navy">
-            <input
-              type="checkbox"
-              checked={showRoute}
-              onChange={(e) => setShowRoute(e.target.checked)}
-              className="rounded border-slate-300 text-nsslp-navy"
-            />
-            <Route className="h-3.5 w-3.5" /> Route Path ({plannedRoute.stops.length})
-          </label>
+          <>
+            <label className="flex cursor-pointer items-center gap-1.5 font-medium text-nsslp-navy">
+              <input
+                type="checkbox"
+                checked={showRoute}
+                onChange={(e) => setShowRoute(e.target.checked)}
+                className="rounded border-slate-300 text-nsslp-navy"
+              />
+              <Route className="h-3.5 w-3.5" /> Route Path ({plannedRoute.stops.length})
+            </label>
+            <label className="flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+              <input
+                type="checkbox"
+                checked={showRouteDistances}
+                onChange={(e) => setShowRouteDistances(e.target.checked)}
+                className="rounded border-slate-300 text-nsslp-navy"
+              />
+              Leg km Labels
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                const allPts: Array<[number, number]> = [
+                  [plannedRoute.origin.lat, plannedRoute.origin.lng],
+                  ...plannedRoute.stops.map((s): [number, number] => [s.school.lat, s.school.lng]),
+                ];
+                mapRef.current?.fitBounds(allPts, { padding: [36, 36], maxZoom: 12 });
+              }}
+              className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-nsslp-navy hover:bg-slate-100"
+            >
+              Fit Route
+            </button>
+          </>
         )}
 
         {showDistricts && (
@@ -603,8 +925,23 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
 
       {/* Map Canvas + Inspector Side Panel */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
-        <div className="relative overflow-hidden rounded-lg border border-slate-200 lg:col-span-3">
+        <div
+          className={`relative isolate overflow-hidden rounded-lg border border-slate-200 lg:col-span-3 ${
+            measureMode ? 'cursor-crosshair' : ''
+          }`}
+        >
           <div ref={containerRef} className={`${heightClass} w-full`} />
+          {measureMode ? (
+            <div className="pointer-events-none absolute top-2 right-2 z-[500] rounded-md bg-violet-700/95 px-2.5 py-1 text-[11px] font-semibold text-white shadow">
+              Distance Ruler Active: Click schools or map points
+            </div>
+          ) : (
+            pickOnMapMode && (
+              <div className="pointer-events-none absolute top-2 right-2 z-[500] rounded-md bg-emerald-700/95 px-2.5 py-1 text-[11px] font-semibold text-white shadow">
+                Pick Mode Active: Click any school marker to add/remove stop
+              </div>
+            )
+          )}
           {hoveredRegion && (
             <div className="pointer-events-none absolute bottom-2 left-2 z-[500] rounded-md bg-white/95 px-2.5 py-1 text-[11px] font-medium text-slate-800 shadow">
               {hoveredRegion}
@@ -665,12 +1002,122 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
                     <Navigation className="h-3 w-3" /> Full Profile
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomAnchor({
+                      lat: inspectedSchool.lat,
+                      lng: inspectedSchool.lng,
+                      label: `${inspectedSchool.name} (${inspectedSchool.districtName})`,
+                    });
+                    setShowDistanceRings(true);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-md border border-sky-300 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-800 hover:bg-sky-100"
+                >
+                  <CircleDot className="h-3 w-3" /> Distance Rings Here
+                </button>
               </div>
             </div>
           ) : (
             <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-3 text-xs text-slate-500">
               Click any National School marker on the map to view GPS coordinates, traffic-light priority, or add it as
               a supervision route stop. Click any District polygon to zoom to that district.
+            </div>
+          )}
+
+          {/* Distance Ruler Calculation Card */}
+          {(measureMode || measureWaypoints.length > 0) && (
+            <div className="rounded-lg border border-violet-200 bg-violet-50/70 p-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1 font-bold text-violet-900">
+                  <Ruler className="h-3.5 w-3.5" /> Distance Calculator ({measureWaypoints.length} pts)
+                </span>
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    disabled={measureWaypoints.length === 0}
+                    onClick={() => setMeasureWaypoints((prev) => prev.slice(0, -1))}
+                    className="rounded border border-violet-300 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-violet-800 hover:bg-violet-100 disabled:opacity-40"
+                    title="Undo Last Waypoint"
+                  >
+                    <Undo2 className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={measureWaypoints.length === 0}
+                    onClick={() => setMeasureWaypoints([])}
+                    className="rounded border border-violet-300 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-violet-800 hover:bg-violet-100 disabled:opacity-40"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+              {measureSummary.legs.length === 0 ? (
+                <p className="mt-1.5 text-[11px] text-violet-800">
+                  Click 2 or more points or school pins on the map to measure straight-line (Haversine) and road
+                  distances.
+                </p>
+              ) : (
+                <div className="mt-2 space-y-1.5 text-[11px] text-slate-700">
+                  <div className="grid grid-cols-2 gap-1 rounded bg-white p-1.5 font-semibold text-violet-950">
+                    <div>Straight: {measureSummary.totalStraightKm} km</div>
+                    <div>Est. Road: {measureSummary.totalRoadKm} km</div>
+                    <div className="col-span-2 text-slate-600">
+                      Est. Drive (~42 km/h): {Math.floor(measureSummary.totalMinutes / 60)}h{' '}
+                      {measureSummary.totalMinutes % 60}m
+                    </div>
+                  </div>
+                  <div className="max-h-28 space-y-1 overflow-auto">
+                    {measureSummary.legs.map((leg) => (
+                      <div key={leg.index} className="rounded border border-violet-100 bg-white/80 px-2 py-1">
+                        <div className="truncate font-semibold text-slate-800">
+                          #{leg.index}: {leg.fromLabel} → {leg.toLabel}
+                        </div>
+                        <div className="text-[10px] text-slate-600">
+                          {leg.roadKm} km road ({leg.straightKm} km straight · ~{leg.minutes} min)
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Distance Rings Catchment Summary */}
+          {showDistanceRings && (
+            <div className="rounded-lg border border-sky-200 bg-sky-50/70 p-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1 font-bold text-sky-900">
+                  <CircleDot className="h-3.5 w-3.5" /> Catchment Rings (Haversine)
+                </span>
+                {customAnchor && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomAnchor(null)}
+                    className="text-[10px] font-semibold text-sky-700 underline"
+                  >
+                    Reset Origin
+                  </button>
+                )}
+              </div>
+              <div className="mt-0.5 truncate text-[10px] text-slate-600">Anchor: {activeDistanceAnchor.label}</div>
+              <div className="mt-2 space-y-1 text-[11px]">
+                {distanceRingSummary.map((ring) => (
+                  <div
+                    key={ring.radiusKm}
+                    className="flex items-center justify-between rounded border border-sky-100 bg-white px-2 py-1"
+                  >
+                    <span className="font-semibold text-sky-900">&le; {ring.radiusKm} km</span>
+                    <span className="text-slate-700">
+                      <strong>{ring.schoolCount}</strong> schools (
+                      <span className="text-rose-600">{ring.redCount}R</span> /{' '}
+                      <span className="text-amber-600">{ring.amberCount}A</span> /{' '}
+                      <span className="text-emerald-600">{ring.greenCount}G</span>)
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -697,12 +1144,36 @@ export const SriLankaMap: React.FC<SriLankaMapProps> = ({
                 </div>
               )}
               <div className="flex items-center gap-2 pt-0.5">
+                <span className="inline-block h-[4.5px] w-5 rounded bg-blue-700" />
+                <span>Expressway Highway (Thick Blue)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-[3px] w-5 bg-zinc-950" />
+                <span>A-Grade Trunk Road (Thick Black)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-[1.8px] w-5 bg-zinc-900" />
+                <span>Primary Regional Road (Medium Black)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-[1px] w-5 bg-zinc-700" />
+                <span>Secondary Road (Thin Black)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-sky-600" />
+                <span>Distance Rings (25 / 50 / 100 / 150 km)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-violet-600" />
+                <span>Distance Ruler (Road Path)</span>
+              </div>
+              <div className="flex items-center gap-2">
                 <span className="inline-block h-0.5 w-4 bg-nsslp-navy" />
-                <span>Solid line: Province border / Route leg</span>
+                <span>Solid navy: Province / Planned Route</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-slate-500" />
-                <span>Dashed line: District border / Return leg</span>
+                <span>Dashed slate: District / Return leg</span>
               </div>
             </div>
           </div>
